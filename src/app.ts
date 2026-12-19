@@ -21,9 +21,10 @@ export function createApp(auth: AuthInstance) {
   app.use(express.urlencoded({ extended: false, limit: "64kb" }));
 
   app.get("/api/health", (_request, response) => {
-    response.json({
-      status: "ok",
-      database: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
+    const databaseConnected = mongoose.connection.readyState === 1;
+    response.status(databaseConnected ? 200 : 503).json({
+      status: databaseConnected ? "ok" : "unavailable",
+      database: databaseConnected ? "connected" : "disconnected",
     });
   });
   app.use("/api/batches", publicBatchRoutes());
