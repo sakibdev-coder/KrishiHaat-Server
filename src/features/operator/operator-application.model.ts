@@ -1,4 +1,4 @@
-import { model, models, Schema } from "mongoose";
+import mongoose from "mongoose";
 
 export interface OperatorApplicationRecord {
   userId: string;
@@ -10,7 +10,7 @@ export interface OperatorApplicationRecord {
   status: "pending" | "verified" | "rejected";
 }
 
-const operatorApplicationSchema = new Schema<OperatorApplicationRecord>({
+const operatorApplicationSchema = new mongoose.Schema<OperatorApplicationRecord>({
   userId: { type: String, required: true, unique: true, index: true },
   email: { type: String, required: true, lowercase: true, trim: true },
   cooperativeName: { type: String, required: true, trim: true },
@@ -20,5 +20,5 @@ const operatorApplicationSchema = new Schema<OperatorApplicationRecord>({
   status: { type: String, enum: ["pending", "verified", "rejected"], default: "pending", index: true },
 }, { timestamps: true });
 
-export const OperatorApplication = models.OperatorApplication ??
-  model<OperatorApplicationRecord>("OperatorApplication", operatorApplicationSchema);
+export const OperatorApplication = mongoose.models.OperatorApplication ??
+  mongoose.model<OperatorApplicationRecord>("OperatorApplication", operatorApplicationSchema);

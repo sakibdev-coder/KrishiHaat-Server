@@ -1,4 +1,4 @@
-import { model, models, Schema } from "mongoose";
+import mongoose from "mongoose";
 
 export interface ChatTurn {
   role: "user" | "model";
@@ -10,7 +10,7 @@ export interface AiConversationRecord {
   messages: ChatTurn[];
 }
 
-const aiConversationSchema = new Schema<AiConversationRecord>({
+const aiConversationSchema = new mongoose.Schema<AiConversationRecord>({
   userId: { type: String, required: true, index: true },
   messages: [{
     role: { type: String, enum: ["user", "model"], required: true },
@@ -20,5 +20,5 @@ const aiConversationSchema = new Schema<AiConversationRecord>({
 
 aiConversationSchema.index({ updatedAt: -1 });
 
-export const AiConversation = models.AiConversation ??
-  model<AiConversationRecord>("AiConversation", aiConversationSchema);
+export const AiConversation = mongoose.models.AiConversation ??
+  mongoose.model<AiConversationRecord>("AiConversation", aiConversationSchema);
