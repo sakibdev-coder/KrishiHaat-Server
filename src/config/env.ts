@@ -20,6 +20,7 @@ const envSchema = z.object({
   BETTER_AUTH_SECRET: z.string()
     .min(32, "BETTER_AUTH_SECRET must be at least 32 characters")
     .refine((value) => value !== "replace-with-at-least-32-random-characters", "Generate a private BETTER_AUTH_SECRET."),
+  BETTER_AUTH_API_KEY: optionalCredential,
   GOOGLE_CLIENT_ID: optionalCredential,
   GOOGLE_CLIENT_SECRET: optionalCredential,
   ADMIN_EMAIL: optionalAdminEmail,

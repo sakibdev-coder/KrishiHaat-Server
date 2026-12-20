@@ -137,6 +137,7 @@ export async function initiatePayment(orderId: string, buyerEmail: string) {
       cus_phone: order.buyerPhone,
       cus_add1: order.deliveryAddress.slice(0, 100),
       cus_city: order.deliveryDistrict,
+      cus_postcode: "1000",
       cus_country: "Bangladesh",
       shipping_method: "NO",
       product_name: order.batchTitle.slice(0, 200),

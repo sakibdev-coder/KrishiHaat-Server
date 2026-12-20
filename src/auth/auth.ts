@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { jwt } from "better-auth/plugins";
+import { dash } from "@better-auth/infra";
 import type { Db } from "mongodb";
 import { env } from "../config/env.ts";
 
@@ -64,11 +65,14 @@ export function createAuth(database: Db) {
         },
       },
     },
-    plugins: [jwt({
-      jwt: {
-        definePayload: ({ user }) => ({ email: user.email }),
-      },
-    })],
+    plugins: [
+      jwt({
+        jwt: {
+          definePayload: ({ user }) => ({ email: user.email }),
+        },
+      }),
+      ...(env.BETTER_AUTH_API_KEY ? [dash({ apiKey: env.BETTER_AUTH_API_KEY })] : []),
+    ],
   });
 }
 
