@@ -1,8 +1,12 @@
 import { Router } from "express";
 import type { AuthInstance } from "../../auth/auth.ts";
-import { requireRoles } from "../../auth/roles.ts";
-import { postChat } from "./ai.controller.ts";
+import type { Db } from "mongodb";
+import { verifyToken, verifyUser } from "../../auth/roles.ts";
+import { postChat, postCropTips } from "./ai.controller.ts";
 
-export function aiRoutes(auth: AuthInstance) {
-  return Router().post("/chat", requireRoles(auth, "buyer", "operator", "admin"), postChat);
+export function aiRoutes(auth: AuthInstance, database: Db) {
+  const user = [verifyToken(auth), verifyUser(database)];
+  return Router()
+    .post("/chat", ...user, postChat)
+    .post("/crop-tips/:batchId", ...user, postCropTips);
 }

@@ -1,28 +1,32 @@
-import mongoose, { type Types } from "mongoose";
+import mongoose from "mongoose";
+
+export const cropCategories = [
+  "Fruit",
+  "Vegetable",
+  "Rice & Grain",
+  "Fish",
+  "Honey & Dairy",
+  "Spice",
+] as const;
+
+export type CropCategory = typeof cropCategories[number];
 
 export interface CropRecord {
   name: string;
-  category: string;
-  variety?: string;
-  season?: string;
-  districts: string[];
+  category: CropCategory;
+  image: string;
+  season: string;
   description: string;
-  emoji: string;
-  color: string;
-  createdBy: string;
+  isActive: boolean;
 }
 
 const cropSchema = new mongoose.Schema<CropRecord>({
-  name: { type: String, required: true, trim: true },
-  category: { type: String, required: true, trim: true },
-  variety: { type: String, trim: true },
-  season: { type: String, trim: true },
-  districts: { type: [String], default: [] },
+  name: { type: String, required: true, trim: true, unique: true },
+  category: { type: String, required: true, enum: cropCategories },
+  image: { type: String, trim: true, default: "" },
+  season: { type: String, trim: true, default: "" },
   description: { type: String, required: true, trim: true },
-  emoji: { type: String, default: "🌱" },
-  color: { type: String, default: "#7ba05b" },
-  createdBy: { type: String, required: true },
-}, { timestamps: true });
+  isActive: { type: Boolean, required: true, default: true, index: true },
+}, { timestamps: true, collection: "crops" });
 
 export const Crop = mongoose.models.Crop ?? mongoose.model<CropRecord>("Crop", cropSchema);
-export type CropId = Types.ObjectId;

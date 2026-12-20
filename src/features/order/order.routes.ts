@@ -1,19 +1,29 @@
 import { Router } from "express";
 import type { AuthInstance } from "../../auth/auth.ts";
-import { AuthRequest, requireRoles } from "../../auth/roles.ts";
+import type { Db } from "mongodb";
+import { getAuthenticatedUser, verifyOperator, verifyToken, verifyUser } from "../../auth/roles.ts";
 import { asyncRoute } from "../../common/asyncRoute.ts";
 import { listOperatorOrders } from "./order.service.ts";
-import { getBuyerOrders, postOrder } from "./order.controller.ts";
+import { getBuyerOrderDetails, getBuyerOrders, getBuyerStats, postOrder } from "./order.controller.ts";
+import { postOrderReview } from "../review/review.controller.ts";
+import { getBuyerInvoice } from "./invoice.controller.ts";
 
-export function orderRoutes(auth: AuthInstance) {
-  const buyer = requireRoles(auth, "buyer");
-  return Router().get("/", buyer, getBuyerOrders).post("/", buyer, postOrder);
+export function orderRoutes(auth: AuthInstance, database: Db) {
+  const user = [verifyToken(auth), verifyUser(database)];
+  return Router()
+    .get("/stats", ...user, getBuyerStats)
+    .get("/", ...user, getBuyerOrders)
+    .get("/my", ...user, getBuyerOrders)
+    .get("/:id/invoice", ...user, getBuyerInvoice)
+    .get("/:id", ...user, getBuyerOrderDetails)
+    .post("/:id/review", ...user, postOrderReview)
+    .post("/", ...user, postOrder);
 }
 
-export function operatorOrderRoutes(auth: AuthInstance) {
-  const operator = requireRoles(auth, "operator", "admin");
-  return Router().get("/", operator, asyncRoute(async (request, response) => {
-    const user = (request as AuthRequest).user!;
-    response.json(await listOperatorOrders(user.id, user.role === "admin"));
+export function operatorOrderRoutes(auth: AuthInstance, database: Db) {
+  const operator = [verifyToken(auth), verifyOperator(database)];
+  return Router().get("/", ...operator, asyncRoute(async (request, response) => {
+    const user = getAuthenticatedUser(request);
+    response.json(await listOperatorOrders(user.email, false));
   }));
 }

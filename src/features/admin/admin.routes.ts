@@ -1,13 +1,25 @@
 import { Router } from "express";
 import type { AuthInstance } from "../../auth/auth.ts";
-import { requireRoles } from "../../auth/roles.ts";
-import { getAnalytics, getOperators, patchOperatorVerification } from "./admin.controller.ts";
+import type { Db } from "mongodb";
+import { verifyAdmin, verifyToken } from "../../auth/roles.ts";
+import {
+  getAnalytics, getBatches, getOperators, getTransactions, getUsers, patchOperatorVerification, patchUserVerification,
+} from "./admin.controller.ts";
 
-export function adminRoutes(auth: AuthInstance) {
+export function adminRoutes(auth: AuthInstance, database: Db) {
   const router = Router();
-  const admin = requireRoles(auth, "admin");
-  router.get("/analytics", admin, getAnalytics);
-  router.get("/operators", admin, getOperators);
-  router.patch("/operators/:id/verify", admin, patchOperatorVerification);
+  const token = verifyToken(auth);
+  const admin = verifyAdmin(database);
+  router.use(token, admin);
+  router.get("/analytics", getAnalytics);
+  router.get("/stats", getAnalytics);
+  router.get("/users", getUsers);
+  router.get("/batches", getBatches);
+  router.get("/transactions", getTransactions);
+  router.get("/payments", getTransactions);
+  router.get("/operators", getOperators);
+  router.patch("/users/:id/verification", patchUserVerification);
+  router.patch("/users/:id/verify", patchUserVerification);
+  router.patch("/operators/:id/verify", patchOperatorVerification);
   return router;
 }

@@ -1,22 +1,39 @@
 import { Router } from "express";
 import type { AuthInstance } from "../../auth/auth.ts";
-import { requireRoles } from "../../auth/roles.ts";
+import type { Db } from "mongodb";
+import { verifyOperator, verifyToken } from "../../auth/roles.ts";
+import { getOperatorBatchOrders } from "../operator/operator.controller.ts";
 import {
-  getAvailableBatches, getOperatorBatches, patchBatch, postBatch, removeBatch,
+  getAvailableBatches, getOperatorBatches, getPublicBatchById, patchBatch, postBatch, removeBatch,
 } from "./batch.controller.ts";
 
-export function publicBatchRoutes() {
-  const router = Router();
-  router.get("/", getAvailableBatches);
+export function publicBatchRoutes(auth: AuthInstance, database: Db) {
+  const router = publicBatchReadRoutes();
+  const token = verifyToken(auth);
+  const operator = verifyOperator(database);
+  const verifiedOperator = verifyOperator(database, true);
+  router.get("/:id/orders", token, operator, getOperatorBatchOrders);
+  router.post("/", token, verifiedOperator, postBatch);
+  router.patch("/:id", token, verifiedOperator, patchBatch);
+  router.patch("/:id/status", token, verifiedOperator, patchBatch);
+  router.delete("/:id", token, verifiedOperator, removeBatch);
   return router;
 }
 
-export function operatorBatchRoutes(auth: AuthInstance) {
+export function publicBatchReadRoutes() {
+  return Router()
+    .get("/", getAvailableBatches)
+    .get("/:id", getPublicBatchById);
+}
+
+export function operatorBatchRoutes(auth: AuthInstance, database: Db) {
   const router = Router();
-  const operator = requireRoles(auth, "operator", "admin");
-  router.get("/", operator, getOperatorBatches);
-  router.post("/", operator, postBatch);
-  router.patch("/:id", operator, patchBatch);
-  router.delete("/:id", operator, removeBatch);
+  const token = verifyToken(auth);
+  const operator = verifyOperator(database);
+  const verifiedOperator = verifyOperator(database, true);
+  router.get("/", token, operator, getOperatorBatches);
+  router.post("/", token, verifiedOperator, postBatch);
+  router.patch("/:id", token, verifiedOperator, patchBatch);
+  router.delete("/:id", token, verifiedOperator, removeBatch);
   return router;
 }

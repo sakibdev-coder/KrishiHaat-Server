@@ -20,6 +20,8 @@ const envSchema = z.object({
   BETTER_AUTH_SECRET: z.string()
     .min(32, "BETTER_AUTH_SECRET must be at least 32 characters")
     .refine((value) => value !== "replace-with-at-least-32-random-characters", "Generate a private BETTER_AUTH_SECRET."),
+  GOOGLE_CLIENT_ID: optionalCredential,
+  GOOGLE_CLIENT_SECRET: optionalCredential,
   ADMIN_EMAIL: optionalAdminEmail,
   ADMIN_PASSWORD: optionalAdminPassword,
   ADMIN_NAME: z.string().trim().min(1).default("KrishiHaat Admin"),
@@ -41,6 +43,13 @@ const envSchema = z.object({
       code: "custom",
       path: ["ADMIN_PASSWORD"],
       message: "Set both ADMIN_EMAIL and ADMIN_PASSWORD to bootstrap the admin account.",
+    });
+  }
+  if (Boolean(value.GOOGLE_CLIENT_ID) !== Boolean(value.GOOGLE_CLIENT_SECRET)) {
+    context.addIssue({
+      code: "custom",
+      path: ["GOOGLE_CLIENT_SECRET"],
+      message: "Set both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to enable Google sign-in.",
     });
   }
   if (value.NODE_ENV === "production") {

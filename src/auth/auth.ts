@@ -10,18 +10,65 @@ export function createAuth(database: Db) {
     baseURL: env.API_BASE_URL,
     secret: env.BETTER_AUTH_SECRET,
     trustedOrigins: [env.WEB_ORIGIN],
-    emailAndPassword: { enabled: true },
+    ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+      ? {
+          socialProviders: {
+            google: {
+              clientId: env.GOOGLE_CLIENT_ID,
+              clientSecret: env.GOOGLE_CLIENT_SECRET,
+            },
+          },
+        }
+      : {}),
+    emailAndPassword: { enabled: true, minPasswordLength: 6 },
     user: {
       additionalFields: {
         role: {
           type: "string",
           required: true,
-          defaultValue: "buyer",
+          defaultValue: "user",
+          input: true,
+        },
+        farmName: { type: "string", required: false },
+        phone: { type: "string", required: false },
+        district: { type: "string", required: false },
+        address: { type: "string", required: false },
+        isVerified: {
+          type: "boolean",
+          required: true,
+          defaultValue: false,
           input: false,
+        },
+        operatorApplicationId: { type: "string", required: false, input: false },
+        operatorApplicationStatus: { type: "string", required: false, input: false },
+        cooperativeName: { type: "string", required: false, input: false },
+        operatorApplicationNote: { type: "string", required: false, input: false },
+        operatorApplicationSubmittedAt: { type: "string", required: false, input: false },
+      },
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (user) => {
+            const role = user.role === "operator" ? "operator" : "user";
+            const { farmName, ...userFields } = user;
+            return {
+              data: {
+                ...userFields,
+                ...(role === "operator" && farmName ? { farmName } : {}),
+                role,
+                isVerified: false,
+              },
+            };
+          },
         },
       },
     },
-    plugins: [jwt()],
+    plugins: [jwt({
+      jwt: {
+        definePayload: ({ user }) => ({ email: user.email }),
+      },
+    })],
   });
 }
 
