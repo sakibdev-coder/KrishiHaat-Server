@@ -146,7 +146,16 @@ export async function initiatePayment(orderId: string, buyerEmail: string) {
     });
 
     if (reply.status !== "SUCCESS" || !reply.GatewayPageURL) {
-      throw new HttpError(502, "Payment provider did not create a checkout session.");
+      console.error("SSLCommerz session initiation failed:", {
+        status: reply.status ?? "unknown",
+        failedreason: reply.failedreason ?? "none",
+      });
+      throw new HttpError(
+        502,
+        reply.failedreason
+          ? `Payment provider rejected checkout: ${reply.failedreason}`
+          : "Payment provider did not create a checkout session.",
+      );
     }
 
     const checkout = new URL(reply.GatewayPageURL);
@@ -181,16 +190,18 @@ async function verifyProviderPayment(validationId: string) {
     throw new HttpError(502, "Payment provider returned an invalid validation response.");
   }
   const fields = result as Record<string, unknown>;
+  const rawAmount = fields.amount ?? fields.currency_amount;
+  const rawCurrency = fields.currency ?? fields.currency_type;
   return {
     status: typeof fields.status === "string" ? fields.status : undefined,
     tran_id: typeof fields.tran_id === "string" ? fields.tran_id : undefined,
     val_id: typeof fields.val_id === "string" ? fields.val_id : undefined,
-    amount: typeof fields.amount === "string"
-      ? fields.amount
-      : typeof fields.amount === "number" && Number.isFinite(fields.amount)
-        ? String(fields.amount)
+    amount: typeof rawAmount === "string"
+      ? rawAmount
+      : typeof rawAmount === "number" && Number.isFinite(rawAmount)
+        ? String(rawAmount)
         : undefined,
-    currency: typeof fields.currency === "string" ? fields.currency : undefined,
+    currency: typeof rawCurrency === "string" ? rawCurrency : undefined,
     card_type: typeof fields.card_type === "string" ? fields.card_type : undefined,
   } satisfies ValidationResponse;
 }
