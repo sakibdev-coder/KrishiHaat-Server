@@ -30,7 +30,7 @@ const envSchema = z.object({
   SSLCOMMERZ_STORE_PASSWORD: optionalCredential,
   SSLCOMMERZ_MODE: z.enum(["sandbox", "production"]).default("sandbox"),
   GEMINI_API_KEY: optionalCredential,
-  GEMINI_MODEL: z.string().trim().min(1).default("gemini-2.5-flash"),
+  GEMINI_MODEL: z.string().trim().min(1).default("gemini-3.5-flash-lite"),
 }).superRefine((value, context) => {
   if (Boolean(value.SSLCOMMERZ_STORE_ID) !== Boolean(value.SSLCOMMERZ_STORE_PASSWORD)) {
     context.addIssue({

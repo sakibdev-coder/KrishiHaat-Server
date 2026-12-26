@@ -34,6 +34,7 @@ export function operatorBatchRoutes(auth: AuthInstance, database: Db) {
   router.get("/", token, operator, getOperatorBatches);
   router.post("/", token, verifiedOperator, postBatch);
   router.patch("/:id", token, verifiedOperator, patchBatch);
+  router.patch("/:id/status", token, verifiedOperator, patchBatch);
   router.delete("/:id", token, verifiedOperator, removeBatch);
   return router;
 }

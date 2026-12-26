@@ -19,6 +19,10 @@ export type PublicBatchFilters = {
   favorites?: string[];
 };
 
+export function startOfUtcDay(now = new Date()) {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+}
+
 export function getAvailableKgAfterCapacityChange(totalKg: number, availableKg: number, nextTotalKg: number) {
   const soldKg = totalKg - availableKg;
   if (nextTotalKg < soldKg) {
@@ -163,7 +167,7 @@ export async function getOrderableBatch(batchId: string, quantityKg: number) {
   const batch = await Batch.findOne({
     _id: batchId,
     status: "open",
-    harvestDate: { $gt: new Date() },
+    harvestDate: { $gte: startOfUtcDay() },
     availableKg: { $gte: quantityKg },
   }).lean();
   if (!batch || quantityKg < batch.minOrderKg) {
@@ -233,6 +237,11 @@ export async function deleteBatch(id: string, operatorEmail: string, isAdmin: bo
   })) {
     throw new HttpError(409, "Batches with confirmed or paid orders cannot be deleted.");
   }
+  await Order.deleteMany({
+    batchId: batch._id,
+    status: { $in: ["pending", "failed"] },
+    paymentStatus: "unpaid",
+  });
   await Batch.deleteOne(ownerFilter);
 }
 
@@ -241,7 +250,7 @@ export async function reserveBatchStock(batchId: string, quantityKg: number) {
     {
       _id: batchId,
       status: "open",
-      harvestDate: { $gt: new Date() },
+      harvestDate: { $gte: startOfUtcDay() },
       availableKg: { $gte: quantityKg },
       minOrderKg: { $lte: quantityKg },
     },

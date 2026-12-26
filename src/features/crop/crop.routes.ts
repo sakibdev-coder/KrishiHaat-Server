@@ -6,7 +6,7 @@ import { getCrops, patchCrop, postCrop, removeCrop } from "./crop.controller.ts"
 
 export function cropRoutes(auth: AuthInstance, database: Db) {
   const router = Router();
-  router.get("/", optionalAuth(auth), getCrops);
+  router.get("/", optionalAuth(auth, database), getCrops);
   const token = verifyToken(auth);
   const admin = verifyAdmin(database);
   router.post("/", token, admin, postCrop);

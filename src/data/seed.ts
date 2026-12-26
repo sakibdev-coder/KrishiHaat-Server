@@ -30,15 +30,26 @@ export const sampleOperators = [
   },
 ];
 
+const cropImages = {
+  himsagar: "https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=1200&q=80",
+  gopalbhog: "https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?auto=format&fit=crop&w=1200&q=80",
+  lychee: "https://images.unsplash.com/photo-1628258334105-2a0b3d6efee1?auto=format&fit=crop&w=1200&q=80",
+  rice: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=1200&q=80",
+  honey: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=1200&q=80",
+  fish: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=1200&q=80",
+  papaya: "https://images.unsplash.com/photo-1517282009859-f000ec3b26fe?auto=format&fit=crop&w=1200&q=80",
+  turmeric: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?auto=format&fit=crop&w=1200&q=80",
+};
+
 export const sampleCrops: CropRecord[] = [
-  { name: "Himsagar Mango", category: "Fruit", image: "", season: "May to June", description: "Sweet, fibreless mango grown in the orchards of north-west Bangladesh.", isActive: true },
-  { name: "Gopalbhog Mango", category: "Fruit", image: "", season: "May", description: "Fragrant early-season mango from family-run orchards.", isActive: true },
-  { name: "Bombai Lychee", category: "Fruit", image: "", season: "June", description: "Juicy lychees grown in the orchards of Dinajpur.", isActive: true },
-  { name: "Chinigura Aromatic Rice", category: "Rice & Grain", image: "", season: "January", description: "Small-grain aromatic rice, harvested and naturally sun-dried.", isActive: true },
-  { name: "Sundarbans Wildflower Honey", category: "Honey & Dairy", image: "", season: "February", description: "Raw, floral honey gathered by a local beekeeping cooperative.", isActive: true },
-  { name: "Rupchanda River Fish", category: "Fish", image: "", season: "January", description: "Responsibly caught from the Meghna, delivered fresh to order.", isActive: true },
-  { name: "Green Papaya", category: "Vegetable", image: "", season: "Year-round", description: "Tender green papaya grown by smallholder vegetable farmers.", isActive: true },
-  { name: "Deshi Turmeric", category: "Spice", image: "", season: "December to January", description: "Sun-cured local turmeric with a rich colour and aroma.", isActive: true },
+  { name: "Himsagar Mango", category: "Fruit", image: cropImages.himsagar, season: "May to June", description: "Sweet, fibreless mango grown in the orchards of north-west Bangladesh.", isActive: true },
+  { name: "Gopalbhog Mango", category: "Fruit", image: cropImages.gopalbhog, season: "May", description: "Fragrant early-season mango from family-run orchards.", isActive: true },
+  { name: "Bombai Lychee", category: "Fruit", image: cropImages.lychee, season: "June", description: "Juicy lychees grown in the orchards of Dinajpur.", isActive: true },
+  { name: "Chinigura Aromatic Rice", category: "Rice & Grain", image: cropImages.rice, season: "January", description: "Small-grain aromatic rice, harvested and naturally sun-dried.", isActive: true },
+  { name: "Sundarbans Wildflower Honey", category: "Honey & Dairy", image: cropImages.honey, season: "February", description: "Raw, floral honey gathered by a local beekeeping cooperative.", isActive: true },
+  { name: "Rupchanda River Fish", category: "Fish", image: cropImages.fish, season: "January", description: "Responsibly caught from the Meghna, delivered fresh to order.", isActive: true },
+  { name: "Green Papaya", category: "Vegetable", image: cropImages.papaya, season: "Year-round", description: "Tender green papaya grown by smallholder vegetable farmers.", isActive: true },
+  { name: "Deshi Turmeric", category: "Spice", image: cropImages.turmeric, season: "December to January", description: "Sun-cured local turmeric with a rich colour and aroma.", isActive: true },
 ];
 
 export const sampleBatches: Array<Omit<BatchRecord, "cropId"> & { seedCropName: string }> = [
@@ -47,7 +58,7 @@ export const sampleBatches: Array<Omit<BatchRecord, "cropId"> & { seedCropName: 
     cropName: "Himsagar Mango",
     title: "Rajshahi Himsagar Mango, early harvest",
     category: "Fruit",
-    image: "",
+    image: cropImages.himsagar,
     district: "Chapainawabganj",
     harvestDate: relativeDate(150),
     pricePerKg: 120,
@@ -64,7 +75,7 @@ export const sampleBatches: Array<Omit<BatchRecord, "cropId"> & { seedCropName: 
     cropName: "Gopalbhog Mango",
     title: "Rajshahi Gopalbhog Mango from family orchards",
     category: "Fruit",
-    image: "",
+    image: cropImages.gopalbhog,
     district: "Rajshahi",
     harvestDate: relativeDate(143),
     pricePerKg: 95,
@@ -81,7 +92,7 @@ export const sampleBatches: Array<Omit<BatchRecord, "cropId"> & { seedCropName: 
     cropName: "Bombai Lychee",
     title: "Dinajpur Bombai Lychee, picked fresh",
     category: "Fruit",
-    image: "",
+    image: cropImages.lychee,
     district: "Dinajpur",
     harvestDate: relativeDate(160),
     pricePerKg: 180,
@@ -98,7 +109,7 @@ export const sampleBatches: Array<Omit<BatchRecord, "cropId"> & { seedCropName: 
     cropName: "Chinigura Aromatic Rice",
     title: "Naogaon Chinigura aromatic rice harvest",
     category: "Rice & Grain",
-    image: "",
+    image: cropImages.rice,
     district: "Naogaon",
     harvestDate: relativeDate(26),
     pricePerKg: 110,
@@ -115,7 +126,7 @@ export const sampleBatches: Array<Omit<BatchRecord, "cropId"> & { seedCropName: 
     cropName: "Sundarbans Wildflower Honey",
     title: "Satkhira Sundarbans wildflower honey",
     category: "Honey & Dairy",
-    image: "",
+    image: cropImages.honey,
     district: "Satkhira",
     harvestDate: relativeDate(44),
     pricePerKg: 650,
@@ -132,7 +143,7 @@ export const sampleBatches: Array<Omit<BatchRecord, "cropId"> & { seedCropName: 
     cropName: "Rupchanda River Fish",
     title: "Fresh Rupchanda from the Meghna River",
     category: "Fish",
-    image: "",
+    image: cropImages.fish,
     district: "Chandpur",
     harvestDate: relativeDate(32),
     pricePerKg: 420,
@@ -149,7 +160,7 @@ export const sampleBatches: Array<Omit<BatchRecord, "cropId"> & { seedCropName: 
     cropName: "Green Papaya",
     title: "Bogura green papaya, sold out for this harvest",
     category: "Vegetable",
-    image: "",
+    image: cropImages.papaya,
     district: "Bogura",
     harvestDate: relativeDate(18),
     pricePerKg: 55,
@@ -166,7 +177,7 @@ export const sampleBatches: Array<Omit<BatchRecord, "cropId"> & { seedCropName: 
     cropName: "Deshi Turmeric",
     title: "Bogura deshi turmeric, delivered to the depot",
     category: "Spice",
-    image: "",
+    image: cropImages.turmeric,
     district: "Bogura",
     harvestDate: relativeDate(-10),
     pricePerKg: 140,
@@ -185,7 +196,7 @@ export const sampleBatches: Array<Omit<BatchRecord, "cropId"> & { seedCropName: 
     cropName: "Green Papaya",
     title: "Rajshahi green papaya, harvest complete",
     category: "Vegetable",
-    image: "",
+    image: cropImages.papaya,
     district: "Rajshahi",
     harvestDate: relativeDate(-5),
     pricePerKg: 50,
@@ -204,7 +215,7 @@ export const sampleBatches: Array<Omit<BatchRecord, "cropId"> & { seedCropName: 
     cropName: "Deshi Turmeric",
     title: "Naogaon deshi turmeric, pre-order open",
     category: "Spice",
-    image: "",
+    image: cropImages.turmeric,
     district: "Naogaon",
     harvestDate: relativeDate(35),
     pricePerKg: 150,
@@ -243,6 +254,17 @@ export const samplePaidOrders = [
     status: "delivered" as const,
   },
   {
+    batchTitle: "Bogura green papaya, sold out for this harvest",
+    tranId: "kh-seed-papaya-soldout-004",
+    buyerName: "Nusrat Jahan",
+    buyerEmail: "nusrat.jahan@example.test",
+    buyerPhone: "01700000003",
+    deliveryDistrict: "Dhaka",
+    deliveryAddress: "Uttara, Dhaka",
+    quantityKg: 120,
+    status: "confirmed" as const,
+  },
+  {
     batchTitle: "Naogaon deshi turmeric, pre-order open",
     tranId: "kh-seed-turmeric-003",
     buyerName: "Nusrat Jahan",
@@ -257,7 +279,7 @@ export const samplePaidOrders = [
 
 export async function seedMarketplaceData(database: Db) {
   await Promise.all(sampleCrops.map((crop) =>
-    Crop.updateOne({ name: crop.name }, { $setOnInsert: crop }, { upsert: true }),
+    Crop.updateOne({ name: crop.name }, { $set: crop }, { upsert: true }),
   ));
 
   const now = new Date();
@@ -284,7 +306,7 @@ export async function seedMarketplaceData(database: Db) {
   for (const { seedCropName, ...batch } of sampleBatches) {
     const crop = await Crop.findOne({ name: seedCropName }).select("_id").lean();
     if (!crop) throw new Error(`Could not find seed crop "${seedCropName}".`);
-    const { operatorName, operatorEmail, farmName, ...batchDetails } = batch;
+    const { operatorName, operatorEmail, farmName, deliveryCharge, image, ...batchDetails } = batch;
     await Batch.findOneAndUpdate(
       { title: batch.title },
       {
@@ -292,6 +314,8 @@ export async function seedMarketplaceData(database: Db) {
           operatorName,
           operatorEmail,
           farmName,
+          image,
+          deliveryCharge: deliveryCharge ?? 80,
         },
         $setOnInsert: { ...batchDetails, cropId: crop._id },
       },

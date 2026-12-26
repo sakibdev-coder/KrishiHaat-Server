@@ -3,7 +3,7 @@ import type { AuthInstance } from "../../auth/auth.ts";
 import type { Db } from "mongodb";
 import { verifyAdmin, verifyToken } from "../../auth/roles.ts";
 import {
-  getAnalytics, getBatches, getOperators, getTransactions, getUsers, patchOperatorVerification, patchUserVerification,
+  getAnalytics, getBatches, getCrops, getOperators, getTransactions, getUsers, patchOperatorVerification, patchUserVerification,
 } from "./admin.controller.ts";
 
 export function adminRoutes(auth: AuthInstance, database: Db) {
@@ -14,6 +14,7 @@ export function adminRoutes(auth: AuthInstance, database: Db) {
   router.get("/analytics", getAnalytics);
   router.get("/stats", getAnalytics);
   router.get("/users", getUsers);
+  router.get("/crops", getCrops);
   router.get("/batches", getBatches);
   router.get("/transactions", getTransactions);
   router.get("/payments", getTransactions);

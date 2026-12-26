@@ -1,16 +1,11 @@
-import { createApp } from "./app.ts";
-import { createAuth, provisionAdmin } from "./auth/auth.ts";
-import { closeDatabase, connectDatabase } from "./config/database.ts";
+import { closeDatabase } from "./config/database.ts";
 import { env } from "./config/env.ts";
-import { seedMarketplaceData } from "./data/seed.ts";
+import { bootstrapApp } from "./bootstrap.ts";
 
 async function start() {
-  const database = await connectDatabase();
-  const auth = createAuth(database);
-  await provisionAdmin(auth, database);
-  await seedMarketplaceData(database);
+  const app = await bootstrapApp();
 
-  const server = createApp(auth, database).listen(env.PORT, () => {
+  const server = app.listen(env.PORT, () => {
     console.info(`KrishiHaat API listening on http://localhost:${env.PORT}`);
   });
 

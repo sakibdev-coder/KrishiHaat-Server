@@ -74,13 +74,32 @@ export function getAuthenticatedUser(request: Request): AuthenticatedUser {
   return user;
 }
 
-export const optionalAuth: (auth: AuthInstance) => RequestHandler = (auth) =>
+async function loadUserFromBearer(auth: AuthInstance, databaseEmailToken: string) {
+  const { payload } = await auth.api.verifyJWT({ body: { token: databaseEmailToken } });
+  if (!payload || typeof payload.email !== "string" || !payload.email.trim()) return undefined;
+  return payload.email.trim().toLowerCase();
+}
+
+export const optionalAuth: (auth: AuthInstance, database?: Db) => RequestHandler = (auth, database) =>
   async (request, _response, next) => {
     try {
       const session = await auth.api.getSession({ headers: fromNodeHeaders(request.headers) });
       if (session) {
         const role = getRole(session.user.role);
         (request as AuthRequest).user = toAuthenticatedUser(session.user, role);
+        next();
+        return;
+      }
+
+      const authorization = request.get("authorization");
+      const match = authorization && /^Bearer ([^\s]+)$/i.exec(authorization);
+      if (match && database) {
+        const email = await loadUserFromBearer(auth, match[1]).catch(() => undefined);
+        if (email) {
+          const record = await database.collection("user").findOne({ email });
+          const user = record ? fromDatabaseUser(record, email) : undefined;
+          if (user) (request as AuthRequest).user = user;
+        }
       }
       next();
     } catch (error) {

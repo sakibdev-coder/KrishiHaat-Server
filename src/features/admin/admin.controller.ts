@@ -6,6 +6,7 @@ import {
 } from "./admin.service.ts";
 import mongoose from "mongoose";
 import { z } from "zod";
+import { listCrops } from "../crop/crop.service.ts";
 
 export const getAnalytics = asyncRoute(async (_request, response) => {
   response.json(await getMarketplaceAnalytics());
@@ -13,6 +14,10 @@ export const getAnalytics = asyncRoute(async (_request, response) => {
 
 export const getOperators = asyncRoute(async (_request, response) => {
   response.json(await getPendingOperators());
+});
+
+export const getCrops = asyncRoute(async (_request, response) => {
+  response.json(await listCrops(true));
 });
 
 export const getUsers = asyncRoute(async (request, response) => {
